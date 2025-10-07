@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Visual Data Structures — Stack/Queue/List/Heap/Tree/Graph (vis-network)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/vis-network/styles/vis-network.min.css" rel="stylesheet" />
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    .node-box { background:#f8fafc; border:1px solid #cbd5e1; padding:8px 12px; border-radius:8px; display:inline-block; }
+    .bucket { min-height:56px; padding:8px; border:1px dashed #cbd5e1; border-radius:8px }
+    .panel { min-height:120px }
+    #network-heap { width:100%; height:420px; border:1px solid #e2e8f0; border-radius:8px; background:white }
+	#network-tree { width:100%; height:420px; border:1px solid #e2e8f0; border-radius:8px; background:white }
+	#network-graph { width:100%; height:420px; border:1px solid #e2e8f0; border-radius:8px; background:white }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 p-4">
+  <div class="max-w-6xl mx-auto">
+    <header class="mb-4">
+      <h1 class="text-2xl font-semibold">Mô phỏng cấu trúc dữ liệu</h1>
+      <p class="text-sm text-slate-600">Stack/Queue/LinkedList/HashTable (DOM) — Heap/Tree/Graph (vis-network, layout tự động)</p>
+    </header>
+
+    <nav class="flex gap-2 mb-4 flex-wrap">
+      <button data-target="stack" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Stack</button>
+      <button data-target="queue" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Queue</button>
+      <button data-target="linkedlist" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Linked List</button>
+      <button data-target="heap" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Heap</button>
+      <button data-target="tree" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Tree</button>
+      <button data-target="hashtable" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Hash Table</button>
+      <button data-target="graph" class="tab-btn px-3 py-1 rounded bg-white shadow-sm">Graph</button>
+    </nav>
+
+    <main class="bg-white p-4 rounded shadow-sm">
+      <!-- Stack -->
+      <section id="stack" class="panel">
+        <h2 class="text-lg font-medium mb-2">Stack (LIFO)</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="stack-input" class="border rounded p-2" placeholder="giá trị" />
+          <button id="stack-push" class="px-3 py-1 bg-blue-600 text-white rounded">push</button>
+          <button id="stack-pop" class="px-3 py-1 bg-red-500 text-white rounded">pop</button>
+          <button id="stack-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+        </div>
+        <div id="stack-visual" class="min-h-[160px] p-4 border rounded bg-slate-50 flex flex-col-reverse gap-2"></div>
+      </section>
+
+      <!-- Queue -->
+      <section id="queue" class="panel hidden">
+        <h2 class="text-lg font-medium mb-2">Queue (FIFO)</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="queue-input" class="border rounded p-2" placeholder="giá trị" />
+          <button id="queue-enq" class="px-3 py-1 bg-blue-600 text-white rounded">enqueue</button>
+          <button id="queue-deq" class="px-3 py-1 bg-red-500 text-white rounded">dequeue</button>
+          <button id="queue-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+        </div>
+        <div id="queue-visual" class="min-h-[80px] p-4 border rounded bg-slate-50 flex items-center gap-2"></div>
+      </section>
+
+      <!-- Linked List -->
+      <section id="linkedlist" class="panel hidden">
+        <h2 class="text-lg font-medium mb-2">Singly Linked List</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="ll-input" class="border rounded p-2" placeholder="giá trị" />
+          <input id="ll-pos" class="border rounded p-2 w-20" placeholder="idx" />
+          <button id="ll-insert" class="px-3 py-1 bg-blue-600 text-white rounded">insert</button>
+          <button id="ll-remove" class="px-3 py-1 bg-red-500 text-white rounded">remove</button>
+          <button id="ll-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+        </div>
+        <div id="ll-visual" class="min-h-[80px] p-4 border rounded bg-slate-50 flex items-center gap-2 flex-wrap"></div>
+      </section>
+
+      <!-- Heap (vis-network) -->
+      <section id="heap" class="panel hidden">
+        <h2 class="text-lg font-medium mb-2">Binary Min-Heap (visual)</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="heap-input" class="border rounded p-2" placeholder="số nguyên" />
+          <button id="heap-insert" class="px-3 py-1 bg-blue-600 text-white rounded">insert</button>
+          <button id="heap-extract" class="px-3 py-1 bg-red-500 text-white rounded">extract-min</button>
+          <button id="heap-build" class="px-3 py-1 bg-emerald-600 text-white rounded">build from array</button>
+          <button id="heap-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+        </div>
+        <div id="network-heap" class="mb-2"></div>
+        <div class="text-xs text-slate-600">Layout hierarchical giúp hiển thị cây heap; kéo thả được.</div>
+      </section>
+
+      <!-- Tree (vis-network) -->
+      <section id="tree" class="panel hidden">
+        <h2 class="text-lg font-medium mb-2">Binary Search Tree (visual)</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="tree-input" class="border rounded p-2" placeholder="số nguyên" />
+          <button id="tree-insert" class="px-3 py-1 bg-blue-600 text-white rounded">insert</button>
+          <button id="tree-remove" class="px-3 py-1 bg-red-500 text-white rounded">remove</button>
+          <button id="tree-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+          <button id="tree-inorder" class="px-3 py-1 bg-amber-500 text-white rounded">in-order</button>
+        </div>
+        <div id="network-tree" class="mb-2"></div>
+        <div class="text-xs text-slate-600">Sử dụng layout hierarchical (từ trên xuống) để hiển thị tree.</div>
+      </section>
+
+      <!-- Hash Table -->
+      <section id="hashtable" class="panel hidden">
+        <h2 class="text-lg font-medium mb-2">Simple Hash Table (chaining)</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="ht-key" class="border rounded p-2 w-32" placeholder="khóa" />
+          <input id="ht-val" class="border rounded p-2" placeholder="giá trị" />
+          <button id="ht-put" class="px-3 py-1 bg-blue-600 text-white rounded">put</button>
+          <button id="ht-get" class="px-3 py-1 bg-emerald-600 text-white rounded">get</button>
+          <button id="ht-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+        </div>
+        <div id="ht-visual" class="grid grid-cols-6 gap-3"></div>
+        <div id="ht-output" class="mt-3 text-sm text-slate-700"></div>
+      </section>
+
+      <!-- Graph (vis-network) -->
+      <section id="graph" class="panel hidden">
+        <h2 class="text-lg font-medium mb-2">Graph (undirected) — layout tự động</h2>
+        <div class="flex gap-2 items-center mb-3">
+          <input id="g-node" class="border rounded p-2 w-28" placeholder="tên node" />
+          <input id="g-a" class="border rounded p-2 w-20" placeholder="a" />
+          <input id="g-b" class="border rounded p-2 w-20" placeholder="b" />
+          <button id="g-addnode" class="px-3 py-1 bg-blue-600 text-white rounded">add node</button>
+          <button id="g-addedge" class="px-3 py-1 bg-indigo-600 text-white rounded">add edge</button>
+          <button id="g-bfs" class="px-3 py-1 bg-emerald-600 text-white rounded">BFS</button>
+          <button id="g-dfs" class="px-3 py-1 bg-yellow-500 text-white rounded">DFS</button>
+          <button id="g-clear" class="px-3 py-1 bg-gray-200 rounded">clear</button>
+        </div>
+        <div id="network-graph" class="mb-2"></div>
+        <div class="text-xs text-slate-600">Graph dùng force-directed layout; kéo thả, zoom được.</div>
+      </section>
+
+    </main>
+  </div>
+
+<script>
+var tab = ""
+// Tabs
+const tabs = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t=>t.addEventListener('click', ()=>{
+  panels.forEach(p=>p.classList.add('hidden'));
+  document.getElementById(t.dataset.target).classList.remove('hidden');
+  tab = t.dataset.target
+}));
+// default
+tabs[0].click();
+
+// --- Simple DOM structures: stack, queue, linkedlist ---
+const stack = []; const sv = document.getElementById('stack-visual');
+function renderStack(){ sv.innerHTML=''; stack.forEach(v=>{ const n=document.createElement('div'); n.className='node-box w-full text-center'; n.textContent=v; sv.appendChild(n); }) }
+document.getElementById('stack-push').onclick = ()=>{ const v=document.getElementById('stack-input').value; if(!v) return; stack.push(v); renderStack(); }
+document.getElementById('stack-pop').onclick = ()=>{ const v = stack.pop(); renderStack(); alert(v===undefined? 'stack empty':'pop: '+v); }
+document.getElementById('stack-clear').onclick = ()=>{ stack.length=0; renderStack(); }
+
+const queue = []; const qv = document.getElementById('queue-visual');
+function renderQueue(){ qv.innerHTML=''; queue.forEach((v,i)=>{ const n=document.createElement('div'); n.className='node-box'; n.textContent=v; if(i===0) n.insertAdjacentText('afterbegin','[F] '); if(i===queue.length-1) n.insertAdjacentText('beforeend',' [R]'); qv.appendChild(n) }) }
+document.getElementById('queue-enq').onclick = ()=>{ const v=document.getElementById('queue-input').value; if(!v) return; queue.push(v); renderQueue(); }
+document.getElementById('queue-deq').onclick = ()=>{ const v=queue.shift(); renderQueue(); alert(v===undefined? 'queue empty':'dequeue: '+v); }
+document.getElementById('queue-clear').onclick = ()=>{ queue.length=0; renderQueue(); }
+
+let ll = []; const llv = document.getElementById('ll-visual');
+function renderLL(){ llv.innerHTML=''; ll.forEach((val,idx)=>{
+  const n = document.createElement('div'); n.className='flex items-center';
+  const box = document.createElement('div'); box.className='node-box'; box.textContent=val;
+  n.appendChild(box);
+  if(idx < ll.length-1){ const arrow=document.createElement('div'); arrow.className='arrow text-sm text-slate-500 px-2'; arrow.innerHTML='→'; n.appendChild(arrow); }
+  llv.appendChild(n);
+}) }
+document.getElementById('ll-insert').onclick = ()=>{ const v=document.getElementById('ll-input').value; const p = parseInt(document.getElementById('ll-pos').value); if(!v) return; if(Number.isNaN(p)) ll.push(v); else ll.splice(Math.max(0,p),0,v); renderLL(); }
+document.getElementById('ll-remove').onclick = ()=>{ const p=parseInt(document.getElementById('ll-pos').value); if(Number.isNaN(p)) { alert('vui lòng nhập idx'); return;} const v = ll.splice(p,1); renderLL(); alert(v.length? 'removed '+v:'no item'); }
+document.getElementById('ll-clear').onclick = ()=>{ ll=[]; renderLL(); }
+
+renderStack(); renderQueue(); renderLL();
+
+// --- Hash table ---
+const HT_SIZE=6; let ht = Array.from({length:HT_SIZE},()=>[]);
+function renderHT(){ const el=document.getElementById('ht-visual'); el.innerHTML=''; ht.forEach((bucket,i)=>{
+  const c=document.createElement('div'); c.className='bucket';
+  const title = document.createElement('div'); title.className='text-xs text-slate-500 mb-1'; title.textContent = 'idx '+i; c.appendChild(title);
+  bucket.forEach(kv=>{ const p=document.createElement('div'); p.className='node-box mb-1'; p.textContent = kv.key+': '+kv.val; c.appendChild(p); })
+  el.appendChild(c);
+}) }
+function hashCode(str){ let h=0; for(let i=0;i<str.length;i++){ h = ((h<<5)-h) + str.charCodeAt(i); h |= 0; } return h }
+document.getElementById('ht-put').onclick = ()=>{ const k=document.getElementById('ht-key').value; const v=document.getElementById('ht-val').value; if(!k) return; const idx = Math.abs(hashCode(k)) % HT_SIZE; ht[idx].push({key:k,val:v}); renderHT(); }
+document.getElementById('ht-get').onclick = ()=>{ const k=document.getElementById('ht-key').value; if(!k) return; const idx = Math.abs(hashCode(k)) % HT_SIZE; const found = ht[idx].find(x=>x.key===k); document.getElementById('ht-output').textContent = found? 'Found: '+found.val : 'Not found'; }
+document.getElementById('ht-clear').onclick = ()=>{ ht = Array.from({length:HT_SIZE},()=>[]); renderHT(); document.getElementById('ht-output').textContent=''; }
+renderHT();
+
+// --- vis-network setup (shared) ---
+let network = null; let nodes = null; let edges = null;
+function initNetwork(container){ nodes = new vis.DataSet(); edges = new vis.DataSet(); const data = { nodes, edges };
+  const options = {
+    interaction:{ hover:true, multiselect:false, navigationButtons:true },
+    physics: { stabilization:true },
+    nodes:{ shape:'ellipse', font:{ size:16 } },
+    edges:{ smooth:true }
+  };
+  if(network) network.destroy();
+  network = new vis.Network(container, data, options);
+}
+
+// helper to get the active network container (we reuse single div id=network)
+function getNetworkContainer(){ return document.querySelector('#network-' + tab); }
+
+// --- Heap (min-heap) implementation and visual conversion ---
+let heap = [];
+function heapRenderVisual(){ const container = getNetworkContainer(); initNetwork(container);
+  // nodes: id = index, label = value
+  nodes.clear(); edges.clear();
+  heap.forEach((v,i)=> nodes.add({id:i, label:String(v)}));
+  for(let i=0;i<heap.length;i++){ const l=2*i+1, r=2*i+2; if(l<heap.length) edges.add({from:i,to:l}); if(r<heap.length) edges.add({from:i,to:r}); }
+  // hierarchical layout to look like tree
+  network.setOptions({ layout:{ hierarchical:{ enabled:true, direction:'UD', sortMethod:'directed' } }, physics:false });
+}
+function heapUp(idx){ while(idx>0){ const p=Math.floor((idx-1)/2); if(heap[p]<=heap[idx]) break; [heap[p],heap[idx]]=[heap[idx],heap[p]]; idx=p; } }
+function heapDown(idx){ const n=heap.length; while(true){ let l=2*idx+1, r=2*idx+2, smallest=idx; if(l<n && heap[l]<heap[smallest]) smallest=l; if(r<n && heap[r]<heap[smallest]) smallest=r; if(smallest===idx) break; [heap[idx],heap[smallest]]=[heap[smallest],heap[idx]]; idx=smallest; } }
+document.getElementById('heap-insert').onclick = ()=>{ const v = parseInt(document.getElementById('heap-input').value); if(Number.isNaN(v)) return; heap.push(v); heapUp(heap.length-1); heapRenderVisual(); }
+document.getElementById('heap-extract').onclick = ()=>{ if(!heap.length) { alert('empty'); return;} const min = heap[0]; heap[0]=heap.pop(); heapDown(0); heapRenderVisual(); alert('extract-min: '+min); }
+document.getElementById('heap-clear').onclick = ()=>{ heap=[]; heapRenderVisual(); }
+document.getElementById('heap-build').onclick = ()=>{ const txt = prompt('Nhập mảng số, phân tách bằng dấu phẩy (ví dụ: 5,3,8,1)'); if(!txt) return; const arr = txt.split(',').map(x=>parseInt(x.trim())).filter(x=>!Number.isNaN(x)); heap = arr.slice(); // heapify
+  for(let i=Math.floor(heap.length/2)-1;i>=0;i--) heapDown(i);
+  heapRenderVisual(); }
+
+// --- Binary Search Tree (store nodes with unique ids) ---
+let bst = null; let bstIdCounter=1;
+class BSTNode{ constructor(val,id){ this.val=val; this.left=null; this.right=null; this.id=id; } }
+function bstInsert(val){ if(bst===null){ bst=new BSTNode(val, String(bstIdCounter++)); return bst.id; } let cur=bst; while(true){ if(val<=cur.val){ if(!cur.left){ cur.left=new BSTNode(val,String(bstIdCounter++)); return cur.left.id } cur=cur.left; } else { if(!cur.right){ cur.right=new BSTNode(val,String(bstIdCounter++)); return cur.right.id } cur=cur.right; } } }
+function bstRemove(val){ // simple remove by rebuilding from inorder excluding val once
+  const arr=[]; function inorder(n){ if(!n) return; inorder(n.left); arr.push(n.val); inorder(n.right); }
+  inorder(bst); const idx = arr.indexOf(val); if(idx===-1) return false; arr.splice(idx,1); // rebuild
+  bst=null; bstIdCounter=1; for(const v of arr) bstInsert(v); return true; }
+function bstToVis(){ nodes.clear(); edges.clear(); if(!bst) return; // traverse and add
+  function addNodes(n){ if(!n) return; nodes.add({id:n.id, label:String(n.val)}); if(n.left){ edges.add({from:n.id,to:n.left.id}); addNodes(n.left); } if(n.right){ edges.add({from:n.id,to:n.right.id}); addNodes(n.right); } }
+  addNodes(bst);
+  network.setOptions({ layout:{ hierarchical:{ enabled:true, direction:'UD', sortMethod:'directed' } }, physics:false });
+}
+document.getElementById('tree-insert').onclick = ()=>{ const v=parseInt(document.getElementById('tree-input').value); if(Number.isNaN(v)) return; const id=bstInsert(v); const container=getNetworkContainer(); initNetwork(container); bstToVis(); }
+document.getElementById('tree-remove').onclick = ()=>{ const v=parseInt(document.getElementById('tree-input').value); if(Number.isNaN(v)) return; const ok = bstRemove(v); const container=getNetworkContainer(); initNetwork(container); bstToVis(); alert(ok? 'removed one node': 'value not found'); }
+document.getElementById('tree-clear').onclick = ()=>{ bst=null; bstIdCounter=1; const container=getNetworkContainer(); initNetwork(container); nodes.clear(); edges.clear(); }
+document.getElementById('tree-inorder').onclick = ()=>{ const arr=[]; function inorder(n){ if(!n) return; inorder(n.left); arr.push(n.val); inorder(n.right); } inorder(bst); alert('In-order: '+arr.join(', ')); }
+
+// --- Graph (undirected) ---
+const G = { nodes:[], edges:[] };
+let gIdCounter = 1;
+function gInit(){ const container=getNetworkContainer(); initNetwork(container); network.setOptions({ physics:{ barnesHut:{ gravitationalConstant:-2000 } }, layout:{ hierarchical:{ enabled:false } } }); }
+function gAddNode(id){ if(!id) id = 'n'+(gIdCounter++); if(G.nodes.find(n=>n.id===id)) return alert('node exists'); G.nodes.push({id}); nodes.add({id: id, label: id}); }
+function gAddEdge(a,b){ if(!a||!b) return; if(!G.nodes.find(n=>n.id===a) || !G.nodes.find(n=>n.id===b)) return alert('node missing'); if(G.edges.find(e=> (e.a===a && e.b===b) || (e.a===b && e.b===a))) return; G.edges.push({a,b}); edges.add({from:a,to:b}); }
+function gClear(){ G.nodes=[]; G.edges=[]; nodes.clear(); edges.clear(); }
+
+document.getElementById('g-addnode').onclick = ()=>{ const id=document.getElementById('g-node').value.trim(); gAddNode(id||null); document.getElementById('g-node').value=''; }
+document.getElementById('g-addedge').onclick = ()=>{ const a=document.getElementById('g-a').value.trim(); const b=document.getElementById('g-b').value.trim(); gAddEdge(a,b); document.getElementById('g-a').value=''; document.getElementById('g-b').value=''; }
+document.getElementById('g-clear').onclick = ()=>{ gClear(); }
+
+document.getElementById('g-bfs').onclick = ()=>{ const start = prompt('start node cho BFS'); if(!start) return; const order=[]; const vis=new Set(); const q=[start]; vis.add(start); while(q.length){ const u=q.shift(); order.push(u); const neigh = G.edges.filter(e=>e.a===u).map(e=>e.b).concat(G.edges.filter(e=>e.b===u).map(e=>e.a)); neigh.forEach(v=>{ if(!vis.has(v)){ vis.add(v); q.push(v); } }) } highlightOrder(order); }
+document.getElementById('g-dfs').onclick = ()=>{ const start = prompt('start node cho DFS'); if(!start) return; const order=[]; const vis=new Set(); function go(u){ vis.add(u); order.push(u); const neigh = G.edges.filter(e=>e.a===u).map(e=>e.b).concat(G.edges.filter(e=>e.b===u).map(e=>e.a)); neigh.forEach(v=>{ if(!vis.has(v)) go(v); }) }
+  go(start); highlightOrder(order); }
+function highlightOrder(order){ let i=0; const iv = setInterval(()=>{
+  nodes.forEach(n=> nodes.update({id:n.id, color:null})); if(i>=order.length){ clearInterval(iv); return;} const nid = order[i]; nodes.update({id:nid, color:{ background:'#fde68a' }}); i++; }, 600); }
+
+// initialize a default network container when switching to panels that need it
+function ensureNetwork(){ const container = getNetworkContainer(); if(!container._inited){ initNetwork(container); container._inited = true; } }
+// attach panel show hooks to init proper network mode
+tabs.forEach(t=> t.addEventListener('click', ()=>{
+  const target = t.dataset.target;
+  if(['heap','tree','graph'].includes(target)){
+    ensureNetwork(); if(target==='heap') { heapRenderVisual(); } else if(target==='tree') { initNetwork(getNetworkContainer()); bstToVis(); } else if(target==='graph'){ gInit(); }
+  }
+}));
+
+// ensure first init for network container hidden until needed
+</script>
+</body>
+</html>
